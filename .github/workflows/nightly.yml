@@ -20,6 +20,12 @@ jobs:
         with:
           go-version: "1.27.0"
 
+      - uses: nttld/setup-ndk@v1
+        id: setup-ndk
+        with:
+          ndk-version: r25c
+          add-to-path: false
+
       - name: Build
         run: |
           mkdir output
@@ -45,6 +51,28 @@ jobs:
           echo "Linux: tm3pack"
           go build -v -o output/tm3unpack_linux --ldflags="-s -w -X 'main.GitCommitHash=$(git rev-parse --short=8 HEAD)'" cmd/tm3unpack/*.go
           echo "Linux: tm3unpack"
+
+          go build -v -o output/next_isols_linux --ldflags="-s -w -X 'main.Version=$(git rev-parse --short=8 HEAD)'" ./next/cmd/isols
+          echo "Linux: isols"
+          go build -v -o output/next_afsls_linux --ldflags="-s -w -X 'main.Version=$(git rev-parse --short=8 HEAD)'" ./next/cmd/afsls
+          echo "Linux: afsls"
+          go build -v -o output/next_datls_linux --ldflags="-s -w -X 'main.Version=$(git rev-parse --short=8 HEAD)'" ./next/cmd/datls
+          echo "Linux: datls"
+          go build -v -o output/next_tm3ls_linux --ldflags="-s -w -X 'main.Version=$(git rev-parse --short=8 HEAD)'" ./next/cmd/tm3ls
+          echo "Linux: tm3ls"
+          go build -v -o output/next_fstunpack_linux --ldflags="-s -w -X 'main.Version=$(git rev-parse --short=8 HEAD)'" ./next/cmd/fstunpack
+          echo "Linux: fstunpack"
+
+          CC="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang" CXX="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang++" CGO_ENABLED=1 GOOS=android GOARCH=arm64 go build -v -o output/next_isols_android_termux_aarch64 --ldflags="-s -w -X 'main.Version=$(git rev-parse --short=8 HEAD)'" ./next/cmd/isols
+          echo "Android Termux: isols"
+          CC="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang" CXX="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang++" CGO_ENABLED=1 GOOS=android GOARCH=arm64 go build -v -o output/next_afsls_android_termux_aarch64 --ldflags="-s -w -X 'main.Version=$(git rev-parse --short=8 HEAD)'" ./next/cmd/afsls
+          echo "Android Termux: afsls"
+          CC="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang" CXX="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang++" CGO_ENABLED=1 GOOS=android GOARCH=arm64 go build -v -o output/next_datls_android_termux_aarch64 --ldflags="-s -w -X 'main.Version=$(git rev-parse --short=8 HEAD)'" ./next/cmd/datls
+          echo "Android Termux: datls"
+          CC="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang" CXX="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang++" CGO_ENABLED=1 GOOS=android GOARCH=arm64 go build -v -o output/next_tm3ls_android_termux_aarch64 --ldflags="-s -w -X 'main.Version=$(git rev-parse --short=8 HEAD)'" ./next/cmd/tm3ls
+          echo "Android Termux: tm3ls"
+          CC="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang" CXX="$NDK_ROOT/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android28-clang++" CGO_ENABLED=1 GOOS=android GOARCH=arm64 go build -v -o output/next_fstunpack_android_termux_aarch64 --ldflags="-s -w -X 'main.Version=$(git rev-parse --short=8 HEAD)'" ./next/cmd/fstunpack
+          echo "Android Termux: fstunpack"
 
       - name: Create Release and Upload Assets
         uses: ncipollo/release-action@v1.14.0
@@ -94,6 +122,17 @@ jobs:
           echo "Windows: tm3pack"
           go build -v -o output/tm3unpack_win.exe --ldflags="-extldflags=-static -s -w" cmd/tm3unpack/gui.go cmd/tm3unpack/main.go cmd/tm3unpack/unpack.go cmd/tm3unpack/variable.go
           echo "Windows: tm3unpack"
+
+          go build -v -o output/next_isols_win.exe --ldflags="-extldflags=-static -s -w" ./next/cmd/isols
+          echo "Windows: isols"
+          go build -v -o output/next_afsls_win.exe --ldflags="-extldflags=-static -s -w" ./next/cmd/afsls
+          echo "Windows: afsls"
+          go build -v -o output/next_datls_win.exe --ldflags="-extldflags=-static -s -w" ./next/cmd/datls
+          echo "Windows: datls"
+          go build -v -o output/next_tm3ls_win.exe --ldflags="-extldflags=-static -s -w" ./next/cmd/tm3ls
+          echo "Windows: tm3ls"
+          go build -v -o output/next_fstunpack_win.exe --ldflags="-extldflags=-static -s -w" ./next/cmd/fstunpack
+          echo "Windows: fstunpack"
 
       - name: Create Release and Upload Assets
         uses: ncipollo/release-action@v1.14.0
